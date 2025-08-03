@@ -1,0 +1,140 @@
+-- Services
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+-- GUI Setup
+local screen = Instance.new("ScreenGui")
+screen.Name = "LoadingUI"
+screen.ResetOnSpawn = false
+screen.IgnoreGuiInset = true
+screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screen.Parent = CoreGui
+
+-- Background
+local bg = Instance.new("Frame")
+bg.Size = UDim2.new(1, 0, 1, 0)
+bg.BackgroundColor3 = Color3.new(0, 0, 0)
+bg.BorderSizePixel = 0
+bg.Parent = screen
+
+-- Rainbow Animation
+task.spawn(function()
+	while screen.Parent do
+		local t = tick()
+		local r = math.abs(math.sin(t * 0.5))
+		local g = math.abs(math.sin(t * 0.5 + 2))
+		local b = math.abs(math.sin(t * 0.5 + 4))
+		bg.BackgroundColor3 = Color3.new(r, g, b)
+		task.wait(0.03)
+	end
+end)
+
+-- Progress Text
+local text = Instance.new("TextLabel", bg)
+text.Size = UDim2.new(0.6, 0, 0.1, 0)
+text.Position = UDim2.new(0.2, 0, 0.3, 0)
+text.BackgroundTransparency = 1
+text.TextColor3 = Color3.fromRGB(255,255,255)
+text.Font = Enum.Font.GothamBold
+text.TextScaled = true
+text.Text = "Loading... 0%"
+
+-- Status Message
+local status = Instance.new("TextLabel", bg)
+status.Size = UDim2.new(0.8, 0, 0.08, 0)
+status.Position = UDim2.new(0.1, 0, 0.4, 0)
+status.BackgroundTransparency = 1
+status.TextColor3 = Color3.fromRGB(230,230,230)
+status.Font = Enum.Font.Gotham
+status.TextScaled = true
+status.Text = "Loading script red"
+
+-- Progress Bar
+local barBG = Instance.new("Frame", bg)
+barBG.Size = UDim2.new(0.8, 0, 0.03, 0)
+barBG.Position = UDim2.new(0.1, 0, 0.5, 0)
+barBG.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+barBG.BorderSizePixel = 0
+
+local bar = Instance.new("Frame", barBG)
+bar.Size = UDim2.new(0, 0, 1, 0)
+bar.Position = UDim2.new(0, 0, 0, 0)
+bar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+bar.BorderSizePixel = 0
+
+-- Sound function
+local function playDing()
+	local s = Instance.new("Sound")
+	s.SoundId = "rbxassetid://6026984224"
+	s.Volume = 1
+	s.PlayOnRemove = true
+	s.Parent = SoundService
+	s:Destroy()
+end
+
+-- 💀 Emoji Minigame
+local emoji = Instance.new("TextButton", bg)
+emoji.Text = "💀"
+emoji.TextScaled = true
+emoji.Font = Enum.Font.GothamBlack
+emoji.Size = UDim2.new(0.08, 0, 0.08, 0)
+emoji.BackgroundTransparency = 1
+emoji.TextColor3 = Color3.fromRGB(255, 255, 255)
+emoji.Position = UDim2.new(math.random(), 0, math.random(), 0)
+emoji.ZIndex = 10
+
+-- Click to move again
+emoji.MouseButton1Click:Connect(function()
+	playDing()
+	emoji.Position = UDim2.new(math.random(), 0, math.random(), 0)
+end)
+
+-- Progress simulation (15s total)
+task.spawn(function()
+	for i = 1, 100 do
+		local percent = i
+		text.Text = "Loading... "..percent.."%"
+		bar:TweenSize(UDim2.new(percent/100, 0, 1, 0), "Out", "Quad", 0.1, true)
+
+		if percent == 1 then
+			status.Text = "Loading script red"
+			playDing()
+		elseif percent == 20 then
+			status.Text = "Loading script library"
+			playDing()
+		elseif percent == 70 then
+			status.Text = "Loading button functions"
+			playDing()
+		elseif percent == 80 then
+			status.Text = "Loading kill and respawn functions"
+			playDing()
+		elseif percent == 90 then
+			status.Text = "Loading Rayfield buttons"
+			playDing()
+		elseif percent == 93 then
+			status.Text = "Loading Win drag minigame button"
+			playDing()
+		elseif percent == 96 then
+			status.Text = "Loading autocomplete / type correct button"
+			playDing()
+		elseif percent == 100 then
+			status.Text = "Script loaded!"
+			playDing()
+		end
+
+		task.wait(0.15) -- 15 seconds total
+	end
+
+	-- Fade out
+	local fade = TweenService:Create(bg, TweenInfo.new(1), {BackgroundTransparency = 1})
+	fade:Play()
+	fade.Completed:Wait()
+	screen:Destroy()
+
+	-- Load your GitHub script
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/akakakkaaaaa/Cool-stuff-for-the-test/refs/heads/main/The%20test%20stuffs"))()
+end)
